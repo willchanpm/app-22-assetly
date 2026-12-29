@@ -3,6 +3,14 @@ import { FinancialItem, IncomeItem, CURRENCIES, TAX_CONFIGS, Currency } from './
 import { calculateNetIncome } from './utils';
 import { demoAssets, demoLiabilities, demoIncome, demoNetWorthHistory } from './demoData';
 
+export function assetContribution(item: FinancialItem): number {
+  if (item.type === "property" && item.currentValue && item.mortgageOwing) {
+    const balance = Math.max(0, item.mortgageOwing - (item.offsetAccount || 0));
+    return item.currentValue - balance;
+  }
+  return item.value;
+}
+
 interface NetWorthSnapshot {
   date: string;
   value: number;
@@ -139,11 +147,7 @@ export const useFinancialStore = create<FinancialState>((set, get) => ({
   calculateTotalAssets: () => {
     const state = get();
     return state.assets.reduce((sum, item) => {
-      if (item.type === "property" && item.currentValue && item.mortgageOwing) {
-        const effectiveMortgage = Math.max(0, item.mortgageOwing - (item.offsetAccount || 0));
-        return sum + (item.currentValue - effectiveMortgage);
-      }
-      return sum + item.value;
+      return sum + assetContribution(item);
     }, 0);
   },
 
@@ -163,11 +167,7 @@ export const useFinancialStore = create<FinancialState>((set, get) => ({
     );
 
     const assetsValue = validAssets.reduce((sum, item) => {
-      if (item.type === "property" && item.currentValue && item.mortgageOwing) {
-        const effectiveMortgage = Math.max(0, item.mortgageOwing - (item.offsetAccount || 0));
-        return sum + (item.currentValue - effectiveMortgage);
-      }
-      return sum + item.value;
+      return sum + assetContribution(item);
     }, 0);
 
     const liabilitiesValue = validLiabilities.reduce((sum, item) => sum + item.value, 0);

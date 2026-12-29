@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useFinancialStore } from "@/lib/store";
+import { assetContribution, useFinancialStore } from "@/lib/store";
 import type { FinancialOverviewData } from "@/lib/openai";
 import { ArrowPathIcon } from "@heroicons/react/24/outline";
 
@@ -25,9 +25,9 @@ export default function SmartSummary() {
         const type = asset.type || "other";
         const existing = acc.find((a) => a.type === type);
         if (existing) {
-          existing.total += asset.value;
+          existing.total += assetContribution(asset);
         } else {
-          acc.push({ type, total: asset.value });
+          acc.push({ type, total: assetContribution(asset) });
         }
         return acc;
       }, [] as { type: string; total: number }[]);
